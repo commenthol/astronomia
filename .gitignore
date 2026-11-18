@@ -8,8 +8,7 @@ lib.0/
 es/
 *.log
 *.tgz
-.eslintcache
-.nyc_output
+.codegraph
 .DS_Store
 
 pnpm-lock.yaml
