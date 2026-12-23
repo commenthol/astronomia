@@ -18,7 +18,7 @@ import sexa from './sexagesimal.js'
 import sidereal from './sidereal.js'
 import { Coord as GlobeCoord } from './globe.js' // eslint-disable-line no-unused-vars
 import { Planet } from './planetposition.js' // eslint-disable-line no-unused-vars
-const { acos, asin, cos, sin } = Math
+const { acos, asin, cos, sin, PI } = Math
 
 /**
  * @typedef {object} RiseObj
@@ -156,6 +156,17 @@ function _th0(Th0, m) {
 }
 
 /**
+ * Unwrap right ascensions, such that there is no jump from 24h to 0h between
+ * the values. Otherwise they can't be interpolated.
+ * @param {Array<number>} α3 - three right ascensions in radians
+ * @return {Array<number>} right ascensions within ±π of the middle value
+ */
+function _unwrapRA(α3) {
+  const mid = α3[1]
+  return α3.map((α) => mid + base.pmod(α - mid + PI, 2 * PI) - PI)
+}
+
+/**
  * maintain backward compatibility - will be removed in v2
  * return value in future will be an object not an array
  * @private
@@ -227,7 +238,7 @@ export function approxTimes(p, h0, Th0, α, δ) {
 export function times(p, ΔT, h0, Th0, α3, δ3) {
   // (p globe.Coord, ΔT, h0, Th0 float64, α3, δ3 []float64)  (mRise, mTransit, mSet float64, err error)
   const rs = approxTimes(p, h0, Th0, α3[1], δ3[1])
-  const d3α = new interp.Len3(-SECS_PER_DAY, SECS_PER_DAY, α3)
+  const d3α = new interp.Len3(-SECS_PER_DAY, SECS_PER_DAY, _unwrapRA(α3))
   const d3δ = new interp.Len3(-SECS_PER_DAY, SECS_PER_DAY, δ3)
 
   // adjust mTransit
@@ -235,7 +246,8 @@ export function times(p, ΔT, h0, Th0, α3, δ3) {
   const α = d3α.interpolateX(ut)
   const th0 = _th0(Th0, rs.transit)
   const H = -1 * _mt(p.lon, α, th0) // in secs // Hmeus = 0...360
-  rs.transit -= H
+  // bring H into the range -180...180 degrees, p. 103
+  rs.transit -= base.pmod(H + SECS_PER_DAY / 2, SECS_PER_DAY) - SECS_PER_DAY / 2
 
   // adjust mRise, mSet
   const [sLat, cLat] = base.sincos(p.lat)

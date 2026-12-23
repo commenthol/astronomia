@@ -3,6 +3,7 @@
 import assert from 'assert'
 import float from './support/float.js'
 import {
+  base,
   rise,
   deltat,
   globe,
@@ -96,6 +97,30 @@ describe('#rise', function () {
       assert.strictEqual(new sexa.Time(rs.transit).toString(0), '19ʰ40ᵐ30ˢ')
       assert.strictEqual(new sexa.Time(rs.set).toString(0), '2ʰ54ᵐ40ˢ')
     })
+
+    describe('times do not depend on where 0h of right ascension is', function () {
+      // Example 15.a with α and sidereal time turned by the same angle
+      const Th0 = sidereal.apparent0UT(jd)
+      const turn = (α, hours) =>
+        base.pmod(α + (hours * Math.PI) / 12, 2 * Math.PI)
+      // -2.75h: 0h is between the 1st and the 2nd value of α3
+      // -2.8h: 0h is between the 2nd and the 3rd value of α3
+      ;[-2.75, -2.8, 3, 6, 9, 12, 15, 18].forEach((hours) => {
+        it(`${hours}h`, function () {
+          const rs = rise.times(
+            p,
+            56,
+            h0,
+            base.pmod(Th0 + hours * 3600, 86400),
+            α3.map((α) => turn(α, hours)),
+            δ3
+          )
+          assert.strictEqual(new sexa.Time(rs.rise).toString(0), '12ʰ25ᵐ26ˢ')
+          assert.strictEqual(new sexa.Time(rs.transit).toString(0), '19ʰ40ᵐ30ˢ')
+          assert.strictEqual(new sexa.Time(rs.set).toString(0), '2ʰ54ᵐ40ˢ')
+        })
+      })
+    })
   })
 
   describe('PlanetRise', function () {
@@ -133,6 +158,27 @@ describe('#rise', function () {
         new julian.Calendar().fromJD(rs.set).toDate().toISOString(),
         '1988-03-20T02:54:40.159Z'
       )
+    })
+
+    describe('times is close to approxTimes', function () {
+      const saturn = new planetposition.Planet(data.vsop87Bsaturn)
+      const days = [
+        [2020, 1, 1], // sidereal time passes 24h before the transit
+        [2025, 5, 14], // right ascension of saturn passes 24h
+        [2025, 5, 15]
+      ]
+      days.forEach(([y, m, d]) => {
+        it(`saturn ${y}-${m}-${d}`, function () {
+          const jd = julian.CalendarGregorianToJD(y, m, d)
+          const planetRise = new rise.PlanetRise(jd, lat, lon, earth, saturn)
+          const approx = planetRise.approxTimes()
+          const times = planetRise.times()
+          ;['rise', 'transit', 'set'].forEach((key) => {
+            const minutes = Math.abs(times[key] - approx[key]) * 1440
+            assert.ok(minutes < 5, `${key} differs by ${minutes} minutes`)
+          })
+        })
+      })
     })
   })
 })
