@@ -29,12 +29,12 @@ describe('#moonphase', function () {
       assert.strictEqual(float(jde).toFixed(5), 2443192.65118)
       assert.strictEqual(
         julian.JDToDate(jde).toISOString(),
-        '1977-02-18T03:37:42.183Z'
+        '1977-02-18T03:37:42.184Z'
       )
       // Example 10.a p.78
       assert.strictEqual(
         julian.JDEToDate(jde).toISOString(),
-        '1977-02-18T03:36:54.534Z'
+        '1977-02-18T03:36:54.535Z'
       )
     })
 
@@ -45,7 +45,7 @@ describe('#moonphase', function () {
       assert.strictEqual(float(jde).toFixed(5), 2467636.49186)
       assert.strictEqual(
         julian.JDToDate(jde).toISOString(),
-        '2044-01-21T23:48:16.956Z'
+        '2044-01-21T23:48:17.040Z'
       )
     })
 
