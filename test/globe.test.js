@@ -74,6 +74,16 @@ describe('#globe', function () {
       assert.strictEqual(base.round(distance, 2), 6181.63)
     })
 
+    it('distance between a point and itself is 0', function () {
+      assert.strictEqual(globe.Earth76.distance(c1, c1), 0)
+      assert.strictEqual(globe.Earth76.distance(c2, c2), 0)
+    })
+
+    it('distance of a few meters', function () {
+      const c3 = new globe.Coord(c1.lat + 1e-6, c1.lon)
+      assert.strictEqual(base.round(globe.Earth76.distance(c1, c3), 5), 0.00637)
+    })
+
     it('approxAngularDistance', function () {
       const cos = globe.approxAngularDistance(c1, c2)
       d = Math.acos(cos)
