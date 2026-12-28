@@ -121,6 +121,9 @@ export class Ellipsoid {
     const [s2g, c2g] = sincos2((c1.lat - c2.lat) / 2)
     const [s2λ, c2λ] = sincos2((c1.lon - c2.lon) / 2)
     const s = s2g * c2λ + c2f * s2λ
+    if (s === 0) {
+      return 0 // same point
+    }
     const c = c2g * c2λ + s2f * s2λ
     const ω = Math.atan(Math.sqrt(s / c))
     const r = Math.sqrt(s * c) / ω
