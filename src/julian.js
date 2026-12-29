@@ -133,14 +133,11 @@ export class Calendar {
   fromYear(year) {
     const [y, f] = base.modf(year)
     this.year = y
-    const days = this.isLeapYear() ? 366 : 365
-    const dayOfYear = base.round(f * days, 5)
-    let m = 12
-    while (m > 0 && DAYS_OF_YEAR[m] > dayOfYear) {
-      m--
-    }
-    this.month = m
-    this.day = 1 + dayOfYear - DAYS_OF_YEAR[this.month]
+    const leap = this.isLeapYear()
+    const dayOfYear = 1 + base.round(f * (leap ? 366 : 365), 5)
+    const { month, day } = DayOfYearToCalendar(dayOfYear, leap)
+    this.month = month
+    this.day = day
     return this
   }
 
@@ -592,6 +589,17 @@ export function DayOfYearJulian(y, m, d) {
 }
 
 /**
+ * number of days in the year before the first day of the month
+ * @private
+ * @param {number} m - Month number.
+ * @param {boolean} leap - Whether the calendar year is a leap year.
+ * @returns {number} Number of days.
+ */
+function daysBeforeMonth(m, leap) {
+  return DAYS_OF_YEAR[m] + (leap && m > 2 ? 1 : 0)
+}
+
+/**
  * DayOfYear computes the day number within the year.
  *
  * This form of the function is not specific to the Julian or Gregorian
@@ -603,11 +611,7 @@ export function DayOfYearJulian(y, m, d) {
  * @returns {number} Day number within the year.
  */
 export function DayOfYear(_y, m, d, leap) {
-  let k = 0
-  if (leap && m > 1) {
-    k = 1
-  }
-  return k + DAYS_OF_YEAR[m] + int(d)
+  return daysBeforeMonth(m, leap) + int(d)
 }
 
 /**
@@ -618,18 +622,11 @@ export function DayOfYear(_y, m, d, leap) {
  * @returns {CalendarMonthDay} Calendar month and day.
  */
 export function DayOfYearToCalendar(n, leap) {
-  let month
-  let k = 0
-  if (leap) {
-    k = 1
+  let month = 12
+  while (month > 1 && daysBeforeMonth(month, leap) + 1 > n) {
+    month--
   }
-  for (month = 1; month <= 12; month++) {
-    if (k + DAYS_OF_YEAR[month] > n) {
-      month = month - 1
-      break
-    }
-  }
-  const day = n - k - DAYS_OF_YEAR[month]
+  const day = n - daysBeforeMonth(month, leap)
   return { month, day }
 }
 

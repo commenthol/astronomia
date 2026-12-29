@@ -214,7 +214,15 @@ describe('#julian', function () {
 
     const tests = [
       [1978, 11, 14, false, 318],
-      [1988, 4, 22, true, 113]
+      [1988, 4, 22, true, 113],
+      [2023, 1, 31, false, 31],
+      [2023, 2, 1, false, 32],
+      [2023, 12, 31, false, 365],
+      [2024, 1, 1, true, 1],
+      [2024, 2, 1, true, 32],
+      [2024, 2, 29, true, 60],
+      [2024, 3, 1, true, 61],
+      [2024, 12, 31, true, 366]
     ]
 
     describe('DayOfYear', function () {
@@ -321,6 +329,18 @@ describe('#julian', function () {
         const y = new julian.CalendarGregorian(1977, 2, 1).toYear()
         const res = new julian.CalendarGregorian().fromYear(y)
         assert.deepStrictEqual(res.getDate(), { year: 1977, month: 2, day: 1 })
+      })
+      it('2024.5 is in the middle of a leap year', function () {
+        const res = new julian.CalendarGregorian().fromYear(2024.5)
+        assert.deepStrictEqual(res.getDate(), { year: 2024, month: 7, day: 2 })
+      })
+      it('reverts toYear for each day of 2023 and 2024', function () {
+        const first = julian.CalendarGregorianToJD(2023, 1, 1)
+        for (let i = 0; i < 365 + 366; i++) {
+          const exp = new julian.CalendarGregorian().fromJD(first + i)
+          const res = new julian.CalendarGregorian().fromYear(exp.toYear())
+          assert.deepStrictEqual(res.getDate(), exp.getDate())
+        }
       })
     })
 
