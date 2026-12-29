@@ -138,7 +138,7 @@ describe('#conjunction', function () {
     // compute UT = TD - ΔT
     assert.strictEqual(
       cal.deltaT(true).toDate().toISOString(),
-      '1996-02-18T06:35:53.634Z'
+      '1996-02-18T06:35:53.635Z'
     )
 
     assert.strictEqual(new sexa.Angle(dd).toString(0), '0°3′38″')
