@@ -207,12 +207,15 @@ export function JulianToMoslem(y, m, d) {
   const O = base.floorDiv(11 * J + 14, 30)
   let my = 30 * Q + J + 1
   let JJ = K - O + N - 1
-  let days = 354
-  if (MoslemLeapYear(y)) {
-    days++
+  // JJ is a day number in Moslem year my, but may fall before its start or
+  // past its end. The length of the year depends on my, not on the Julian year.
+  const yearDays = (year) => (MoslemLeapYear(year) ? 355 : 354)
+  while (JJ < 1) {
+    my--
+    JJ += yearDays(my)
   }
-  if (JJ > days) {
-    JJ -= days
+  while (JJ > yearDays(my)) {
+    JJ -= yearDays(my)
     my++
   }
   let mm

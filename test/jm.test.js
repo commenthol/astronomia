@@ -46,4 +46,22 @@ describe('#jm', function () {
     const res = format('%s %s of A.H. %s', day, jm.moslemMonth(month), year)
     assert.strictEqual(res, '2 Ṣafar of A.H. 1412')
   })
+
+  it('JulianToMoslem reverses MoslemToJD', function () {
+    // Example 9.b, p. 75: 1421 Muḥarram 1 is 2000 March 24 (Julian).
+    const o = jm.JulianToMoslem(2000, 3, 24)
+    assert.deepStrictEqual(o, { year: 1421, month: 1, day: 1 })
+  })
+
+  it('JulianToMoslem last day of a Moslem leap year', function () {
+    // 1423 is a leap year; 1423 Dhū al-Ḥijja 30 is 2003 February 19 (Julian).
+    const o = jm.JulianToMoslem(2003, 2, 19)
+    assert.deepStrictEqual(o, { year: 1423, month: 12, day: 30 })
+  })
+
+  it('JulianToMoslem early January', function () {
+    // 2007 January 1 (Julian) is 1427 Dhū al-Ḥijja 24.
+    const o = jm.JulianToMoslem(2007, 1, 1)
+    assert.deepStrictEqual(o, { year: 1427, month: 12, day: 24 })
+  })
 })
